@@ -25,6 +25,50 @@ describe("Node", () => {
   });
 });
 describe("Tree", () => {
+  let tree = null;
+  beforeEach(() => {
+    tree = new Tree([1, 3, 45, 7]);
+  });
+  test("includes returns true when finds given value ", () => {
+    expect(tree.includes(7)).toBeTruthy();
+  });
+  test("includes returns false when it doesn't find a value", () => {
+    expect(tree.includes(100)).toBeFalsy();
+  });
+  test("inserts given value", () => {
+    tree.insert(32);
+    expect(tree.includes(32)).toBeTruthy();
+  });
+  test("if the value is not a valid type throws a type error", () => {
+    expect(() => tree.insert("32")).toThrow(TypeError);
+  });
+  test("if the value is already in it doesn't do nothing", () => {
+    expect(tree.insert(3)).toBe(undefined);
+  });
+  test("deletes the a leaf node, leaving an unbalanced tree and then goes back to balanced", () => {
+    expect(tree.delete(1)).toEqual({
+      value: 3,
+      leftNode: null,
+      rightNode: {
+        value: 7,
+        leftNode: null,
+        rightNode: { value: 45, leftNode: null, rightNode: null },
+      },
+    });
+  });
+  describe("Empty tree", () => {
+    const emptyTree = new Tree([]);
+    test("if the tree is empty returns just a node with the new value", () => {
+      expect(emptyTree.insert(3)).toEqual({
+        value: 3,
+        leftNode: null,
+        rightNode: null,
+      });
+    });
+  });
+  test("throws an error when  method is given a Nan value", () => {
+    expect(() => tree.includes("100")).toThrow(TypeError);
+  });
   describe("Building the tree", () => {
     test("with an empty array [] returns null", () => {
       const tree = new Tree([]);
