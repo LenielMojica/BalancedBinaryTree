@@ -45,7 +45,7 @@ describe("Tree", () => {
   test("if the value is already in it doesn't do nothing", () => {
     expect(tree.insert(3)).toBe(undefined);
   });
-  test("deletes the a leaf node, leaving an unbalanced tree and then goes back to balanced", () => {
+  test("deletes leaf node", () => {
     expect(tree.delete(1)).toEqual({
       value: 3,
       leftNode: null,
@@ -53,6 +53,38 @@ describe("Tree", () => {
         value: 7,
         leftNode: null,
         rightNode: { value: 45, leftNode: null, rightNode: null },
+      },
+    });
+  });
+  test("deletes node with a child", () => {
+    expect(tree.delete(7)).toEqual({
+      value: 3,
+      leftNode: {
+        value: 1,
+        leftNode: null,
+        rightNode: null,
+      },
+      rightNode: {
+        value: 45,
+        leftNode: null,
+        rightNode: null,
+      },
+    });
+  });
+  test("deletes node with more than 1 child", () => {
+    tree = [1, 3, 45, 40, 6, 39];
+    // In-order-successor result
+    expect(tree.delete(40)).toEqual({
+      value: 6,
+      leftNode: {
+        value: 3,
+        leftNode: null,
+        rightNode: null,
+      },
+      rightNode: {
+        value: 45,
+        leftNode: { value: 39, leftNode: null, rightNode: null },
+        rightNode: null,
       },
     });
   });

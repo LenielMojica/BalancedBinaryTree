@@ -61,30 +61,42 @@ export class Tree {
 
     return this.root;
   }
-  delete(value) {
-    if (!this.includes(value)) return;
-    let currentNode = this.root;
-    let parentNode = null;
+  #getSuccessor(root) {
+    let successor = root;
+    let successorParent = null;
+    if (root.rightNode == null) return null;
+    let currentNode = root.rightNode;
     while (currentNode !== null) {
-      if (currentNode.value === value) {
-        if (parentNode.value > value) {
-          parentNode.leftNode = null;
-          return this.root;
-        } else {
-          parentNode.rightNode = null;
-          return this.root;
-        }
-      }
+      successorParent = successor;
+      successor = currentNode;
+      currentNode = currentNode.leftNode;
+    }
+    return { successor, successorParent };
+  }
+  delete(value) {
+    let parentNode = null;
+    let currentNode = this.root;
+
+    while (currentNode !== null && currentNode.value !== value) {
       parentNode = currentNode;
       currentNode =
         value < currentNode.value
           ? currentNode.leftNode
           : currentNode.rightNode;
     }
+    if (currentNode === null) return this.root; // not found
+
+    const child = currentNode.leftNode ?? currentNode.rightNode;
+
+    if (parentNode === null) this.root = child;
+    else if (parentNode.leftNode === currentNode) parentNode.leftNode = child;
+    else parentNode.rightNode = child;
+
+    return this.root;
   }
 }
-let tree = new Tree([1, 3, 45, 7]);
-
+let tree = new Tree([1, 3, 45, 40, 6, 39]);
+tree.delete(40);
 const prettyPrint = (node, prefix = "", isLeft = true) => {
   if (node === null || node === undefined) {
     return;
