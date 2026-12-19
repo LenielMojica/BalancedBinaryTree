@@ -61,10 +61,10 @@ export class Tree {
 
     return this.root;
   }
-  #getSuccessor(root) {
+  getSuccessor(root) {
     let successor = root;
     let successorParent = null;
-    if (root.rightNode == null) return null;
+    if (root.rightNode == null) return {successor:null, successorParent:null};
     let currentNode = root.rightNode;
     while (currentNode !== null) {
       successorParent = successor;
@@ -74,29 +74,36 @@ export class Tree {
     return { successor, successorParent };
   }
   delete(value) {
-    let parentNode = null;
+    let targertsParentNode = null;
     let currentNode = this.root;
 
     while (currentNode !== null && currentNode.value !== value) {
-      parentNode = currentNode;
+      targertsParentNode = currentNode;
       currentNode =
         value < currentNode.value
           ? currentNode.leftNode
           : currentNode.rightNode;
     }
+    
     if (currentNode === null) return this.root; // not found
-
+if (currentNode.leftNode===null|| currentNode.rightNode===null){
     const child = currentNode.leftNode ?? currentNode.rightNode;
-
-    if (parentNode === null) this.root = child;
-    else if (parentNode.leftNode === currentNode) parentNode.leftNode = child;
-    else parentNode.rightNode = child;
+if (targertsParentNode === null) this.root = child;
+    else if (targertsParentNode.leftNode === currentNode) targertsParentNode.leftNode = child;
+    else targertsParentNode.rightNode = child;
+    return this.root
+}
+const {successor,successorParent} =this.getSuccessor(currentNode)
+currentNode.value=successor.value
+if (successorParent.rightNode===successor){successorParent.rightNode=successor.rightNode}
+else successorParent.leftNode=successor.rightNode
+    
 
     return this.root;
   }
 }
-let tree = new Tree([1, 3, 45, 40, 6, 39]);
-tree.delete(40);
+let tree = new Tree([10, 20, 30, 40, 50, 60, 70, 80]);
+tree.delete(60)
 const prettyPrint = (node, prefix = "", isLeft = true) => {
   if (node === null || node === undefined) {
     return;

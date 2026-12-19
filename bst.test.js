@@ -24,6 +24,7 @@ describe("Node", () => {
     expect(root.rightNode).toBe(right);
   });
 });
+
 describe("Tree", () => {
   let tree = null;
   beforeEach(() => {
@@ -56,6 +57,22 @@ describe("Tree", () => {
       },
     });
   });
+  test("deletes the root when it has no child", () => {
+  tree = new Tree([5]);
+  // In-order-successor result
+  expect(tree.delete(5)).toEqual(null);
+});
+  test("deletes the root when it has 1 child", () => {
+  tree = new Tree([1,5]);
+  // In-order-successor result
+  expect(tree.delete(1)).toEqual({value:5,leftNode:null,rightNode:null});
+});
+  test("returns the unchanged tree when the value is not in the tree", () => {
+  tree = new Tree([5]);
+  // In-order-successor result
+  expect(tree.delete(1)).toEqual({value:5,leftNode:null,rightNode:null});
+});
+
   test("deletes node with a child", () => {
     expect(tree.delete(7)).toEqual({
       value: 3,
@@ -71,15 +88,31 @@ describe("Tree", () => {
       },
     });
   });
-  test("deletes node with more than 1 child", () => {
-    tree = [1, 3, 45, 40, 6, 39];
+  /*
+  test("gets the in-order successor for a target with 1 node", ()=>{
+    tree=new Tree([5,10,12,15,20,30])
+
+    expect(tree.getSuccessor(tree.root.rightNode).successor).toEqual({value:30, leftNode:null, rightNode:null})
+  })
+   test("gets the in-order successor for a target with 0 nodes", ()=>{
+    tree=new Tree([5,10,12,15,20,30])
+
+    expect(tree.getSuccessor(tree.root)).toEqual({successor:{leftNode:null,rightNode:null, value:15,}, successorParent:{
+      value:20,
+      leftNode:{leftNode:null,rightNode:null, value:15,},
+      rightNode:{leftNode:null,rightNode:null, value:30,}
+    }})
+  })
+     */
+  test("deletes node with more than 1 child (the successor is a child of the target)", () => {
+    tree = new Tree([1, 3, 45, 40, 6, 39]);
     // In-order-successor result
     expect(tree.delete(40)).toEqual({
       value: 6,
       leftNode: {
-        value: 3,
+        value: 1,
         leftNode: null,
-        rightNode: null,
+        rightNode: {value:3,leftNode:null, rightNode:null},
       },
       rightNode: {
         value: 45,
@@ -88,6 +121,64 @@ describe("Tree", () => {
       },
     });
   });
+  test("deletes node with more than 1 child (the successor is deeper than being the targets direct child)", () => {
+    tree = new Tree([1, 3, 45, 40, 6, 39]);
+    // In-order-successor result
+    expect(tree.delete(6)).toEqual({
+      value: 39,
+      leftNode: {
+        value: 1,
+        leftNode: null,
+        rightNode: {value:3,leftNode:null, rightNode:null},
+      },
+      rightNode: {
+        value: 40,
+        leftNode: null,
+        rightNode: {value:45,rightNode:null, leftNode:null},
+      },
+    });
+  });
+  test("deletes node with more than 1 child (the successor is the target's child and has a child itself)", () => {
+    tree = new Tree([10, 20, 30, 40, 50, 60, 70, 80]);
+    // In-order-successor result
+    expect(tree.delete(60)).toEqual({
+      value: 40,
+      leftNode: {
+        value: 20,
+        leftNode: {value:10,leftNode:null,rightNode:null},
+        rightNode: {value:30,leftNode:null, rightNode:null},
+      },
+      rightNode: {
+        value: 70,
+        leftNode: {value:50,leftNode:null,rightNode:null},
+        rightNode: {value:80,leftNode:null,rightNode:null},},
+      })
+    });
+test("deletes node with more than 1 child (the successor is deeper and has a child itself)", () => {
+  tree = new Tree([10, 20, 30, 40, 50, 60, 70, 80, 90, 100]);
+  // In-order-successor result
+  expect(tree.delete(50)).toEqual({
+    value: 60,
+    leftNode: {
+      value: 20,
+      leftNode: { value: 10, leftNode: null, rightNode: null },
+      rightNode: {
+        value: 30,
+        leftNode: null,
+        rightNode: { value: 40, leftNode: null, rightNode: null },
+      },
+    },
+    rightNode: {
+      value: 80,
+      leftNode: { value: 70, leftNode: null, rightNode: null },
+      rightNode: {
+        value: 90,
+        leftNode: null,
+        rightNode: { value: 100, leftNode: null, rightNode: null },
+      },
+    },
+  });
+});
   describe("Empty tree", () => {
     const emptyTree = new Tree([]);
     test("if the tree is empty returns just a node with the new value", () => {
@@ -114,7 +205,8 @@ describe("Tree", () => {
       expect(() => new Tree(["Victor Von Doom", 10])).toThrow(TypeError);
     });
   });
-});
+    });
+
 describe("Sort", () => {
   test("sorts the given array and cleans it", () => {
     const unsortedArray = [1, 7, 4, 23, 8, 9, 4, 3, 5, 7, 9, 67, 6345, 324];
