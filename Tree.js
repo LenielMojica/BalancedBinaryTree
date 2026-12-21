@@ -108,18 +108,22 @@ export class Tree {
       throw new Error("Expected a callback");
     }
 
-    let queue = [this.root];
-    let head = 0;
-    while (head < queue.length) {
-      let current = queue[head];
-      callback(current.value);
-      if (current.leftNode !== null) {
-        queue.push(current.leftNode);
+    function traverseLevel(nodes) {
+      if (nodes.length === 0) return;
+      let nextLevel = [];
+      for (let node of nodes) {
+        callback(node.value);
+        if (node.leftNode !== null) {
+          nextLevel.push(node.leftNode);
+        }
+        if (node.rightNode !== null) {
+          nextLevel.push(node.rightNode);
+        }
+        traverseLevel(nextLevel);
       }
-      if (current.rightNode !== null) {
-        queue.push(current.rightNode);
-      }
-      head++;
+    }
+    if (this.root !== null) {
+      traverseLevel([this.root]);
     }
   }
 }
