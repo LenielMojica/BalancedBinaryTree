@@ -58,21 +58,46 @@ describe("Tree", () => {
     });
   });
   test("deletes the root when it has no child", () => {
-  tree = new Tree([5]);
-  // In-order-successor result
-  expect(tree.delete(5)).toEqual(null);
-});
+    tree = new Tree([5]);
+    // In-order-successor result
+    expect(tree.delete(5)).toEqual(null);
+  });
   test("deletes the root when it has 1 child", () => {
-  tree = new Tree([1,5]);
-  // In-order-successor result
-  expect(tree.delete(1)).toEqual({value:5,leftNode:null,rightNode:null});
-});
+    tree = new Tree([1, 5]);
+    // In-order-successor result
+    expect(tree.delete(1)).toEqual({
+      value: 5,
+      leftNode: null,
+      rightNode: null,
+    });
+  });
   test("returns the unchanged tree when the value is not in the tree", () => {
-  tree = new Tree([5]);
-  // In-order-successor result
-  expect(tree.delete(1)).toEqual({value:5,leftNode:null,rightNode:null});
-});
-
+    tree = new Tree([5]);
+    // In-order-successor result
+    expect(tree.delete(1)).toEqual({
+      value: 5,
+      leftNode: null,
+      rightNode: null,
+    });
+  });
+  test("throws an error when not given a function as a parameter", () => {
+    expect(() => tree.levelOrderForEach("Not a function")).toThrow(
+      "Expected a callback",
+    );
+  });
+  test("visits nodes in level order", () => {
+    let visited = [];
+    tree.levelOrderForEach((node) => visited.push(node));
+    expect(visited).toEqual([3, 1, 7, 45]);
+  });
+  test("executes the callback function (arithmethic)", () => {
+    let result = [];
+    tree.levelOrderForEach((node) => {
+      node++;
+      result.push(node);
+    });
+    expect(result).toEqual([4, 2, 8, 46]);
+  });
   test("deletes node with a child", () => {
     expect(tree.delete(7)).toEqual({
       value: 3,
@@ -112,7 +137,7 @@ describe("Tree", () => {
       leftNode: {
         value: 1,
         leftNode: null,
-        rightNode: {value:3,leftNode:null, rightNode:null},
+        rightNode: { value: 3, leftNode: null, rightNode: null },
       },
       rightNode: {
         value: 45,
@@ -129,12 +154,12 @@ describe("Tree", () => {
       leftNode: {
         value: 1,
         leftNode: null,
-        rightNode: {value:3,leftNode:null, rightNode:null},
+        rightNode: { value: 3, leftNode: null, rightNode: null },
       },
       rightNode: {
         value: 40,
         leftNode: null,
-        rightNode: {value:45,rightNode:null, leftNode:null},
+        rightNode: { value: 45, rightNode: null, leftNode: null },
       },
     });
   });
@@ -145,40 +170,41 @@ describe("Tree", () => {
       value: 40,
       leftNode: {
         value: 20,
-        leftNode: {value:10,leftNode:null,rightNode:null},
-        rightNode: {value:30,leftNode:null, rightNode:null},
+        leftNode: { value: 10, leftNode: null, rightNode: null },
+        rightNode: { value: 30, leftNode: null, rightNode: null },
       },
       rightNode: {
         value: 70,
-        leftNode: {value:50,leftNode:null,rightNode:null},
-        rightNode: {value:80,leftNode:null,rightNode:null},},
-      })
+        leftNode: { value: 50, leftNode: null, rightNode: null },
+        rightNode: { value: 80, leftNode: null, rightNode: null },
+      },
     });
-test("deletes node with more than 1 child (the successor is deeper and has a child itself)", () => {
-  tree = new Tree([10, 20, 30, 40, 50, 60, 70, 80, 90, 100]);
-  // In-order-successor result
-  expect(tree.delete(50)).toEqual({
-    value: 60,
-    leftNode: {
-      value: 20,
-      leftNode: { value: 10, leftNode: null, rightNode: null },
-      rightNode: {
-        value: 30,
-        leftNode: null,
-        rightNode: { value: 40, leftNode: null, rightNode: null },
-      },
-    },
-    rightNode: {
-      value: 80,
-      leftNode: { value: 70, leftNode: null, rightNode: null },
-      rightNode: {
-        value: 90,
-        leftNode: null,
-        rightNode: { value: 100, leftNode: null, rightNode: null },
-      },
-    },
   });
-});
+  test("deletes node with more than 1 child (the successor is deeper and has a child itself)", () => {
+    tree = new Tree([10, 20, 30, 40, 50, 60, 70, 80, 90, 100]);
+    // In-order-successor result
+    expect(tree.delete(50)).toEqual({
+      value: 60,
+      leftNode: {
+        value: 20,
+        leftNode: { value: 10, leftNode: null, rightNode: null },
+        rightNode: {
+          value: 30,
+          leftNode: null,
+          rightNode: { value: 40, leftNode: null, rightNode: null },
+        },
+      },
+      rightNode: {
+        value: 80,
+        leftNode: { value: 70, leftNode: null, rightNode: null },
+        rightNode: {
+          value: 90,
+          leftNode: null,
+          rightNode: { value: 100, leftNode: null, rightNode: null },
+        },
+      },
+    });
+  });
   describe("Empty tree", () => {
     const emptyTree = new Tree([]);
     test("if the tree is empty returns just a node with the new value", () => {
@@ -205,7 +231,7 @@ test("deletes node with more than 1 child (the successor is deeper and has a chi
       expect(() => new Tree(["Victor Von Doom", 10])).toThrow(TypeError);
     });
   });
-    });
+});
 
 describe("Sort", () => {
   test("sorts the given array and cleans it", () => {

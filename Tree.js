@@ -64,7 +64,8 @@ export class Tree {
   getSuccessor(root) {
     let successor = root;
     let successorParent = null;
-    if (root.rightNode == null) return {successor:null, successorParent:null};
+    if (root.rightNode == null)
+      return { successor: null, successorParent: null };
     let currentNode = root.rightNode;
     while (currentNode !== null) {
       successorParent = successor;
@@ -84,26 +85,46 @@ export class Tree {
           ? currentNode.leftNode
           : currentNode.rightNode;
     }
-    
+
     if (currentNode === null) return this.root; // not found
-if (currentNode.leftNode===null|| currentNode.rightNode===null){
-    const child = currentNode.leftNode ?? currentNode.rightNode;
-if (targertsParentNode === null) this.root = child;
-    else if (targertsParentNode.leftNode === currentNode) targertsParentNode.leftNode = child;
-    else targertsParentNode.rightNode = child;
-    return this.root
-}
-const {successor,successorParent} =this.getSuccessor(currentNode)
-currentNode.value=successor.value
-if (successorParent.rightNode===successor){successorParent.rightNode=successor.rightNode}
-else successorParent.leftNode=successor.rightNode
-    
+    if (currentNode.leftNode === null || currentNode.rightNode === null) {
+      const child = currentNode.leftNode ?? currentNode.rightNode;
+      if (targertsParentNode === null) this.root = child;
+      else if (targertsParentNode.leftNode === currentNode)
+        targertsParentNode.leftNode = child;
+      else targertsParentNode.rightNode = child;
+      return this.root;
+    }
+    const { successor, successorParent } = this.getSuccessor(currentNode);
+    currentNode.value = successor.value;
+    if (successorParent.rightNode === successor) {
+      successorParent.rightNode = successor.rightNode;
+    } else successorParent.leftNode = successor.rightNode;
 
     return this.root;
   }
+  levelOrderForEach(callback) {
+    if (typeof callback !== "function") {
+      throw new Error("Expected a callback");
+    }
+
+    let queue = [this.root];
+    let head = 0;
+    while (head < queue.length) {
+      let current = queue[head];
+      callback(current.value);
+      if (current.leftNode !== null) {
+        queue.push(current.leftNode);
+      }
+      if (current.rightNode !== null) {
+        queue.push(current.rightNode);
+      }
+      head++;
+    }
+  }
 }
 let tree = new Tree([10, 20, 30, 40, 50, 60, 70, 80]);
-tree.delete(60)
+tree.delete(60);
 const prettyPrint = (node, prefix = "", isLeft = true) => {
   if (node === null || node === undefined) {
     return;
