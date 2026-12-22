@@ -107,7 +107,7 @@ export class Tree {
     if (typeof callback !== "function") {
       throw new Error("Expected a callback");
     }
-
+    if (this.root == null) return;
     let queue = [this.root];
     let head = 0;
     while (head < queue.length) {
@@ -122,9 +122,56 @@ export class Tree {
       head++;
     }
   }
+  preOrderForEach(callback) {
+    if (typeof callback !== "function") {
+      throw new Error("Expected a callback");
+    }
+    function traverse(node) {
+      if (node == null) return;
+      let current = node;
+      callback(current.value);
+
+      traverse(current.leftNode);
+
+      traverse(current.rightNode);
+    }
+
+    traverse(this.root);
+  }
+  inOrderForEach(callback) {
+    if (typeof callback !== "function") {
+      throw new Error("Expected a callback");
+    }
+    function traverse(node) {
+      if (node == null) return;
+      let current = node;
+
+      traverse(current.leftNode);
+      callback(current.value);
+      traverse(current.rightNode);
+    }
+
+    traverse(this.root);
+  }
+  postOrderForEach(callback) {
+    if (typeof callback !== "function") {
+      throw new Error("Expected a callback");
+    }
+    function traverse(node) {
+      if (node == null) return;
+      let current = node;
+
+      traverse(current.leftNode);
+
+      traverse(current.rightNode);
+      callback(current.value);
+    }
+
+    traverse(this.root);
+  }
 }
-let tree = new Tree([10, 20, 30, 40, 50, 60, 70, 80]);
-tree.delete(60);
+let tree = new Tree([10, 20, 30, 40, 50, 60, 70, 80, 90, 100]);
+
 const prettyPrint = (node, prefix = "", isLeft = true) => {
   if (node === null || node === undefined) {
     return;
