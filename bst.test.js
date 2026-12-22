@@ -56,7 +56,25 @@ describe("Tree", () => {
       expect(() => new Tree(["Victor Von Doom", 10])).toThrow(TypeError);
     });
   });
-
+  describe.each([
+    ["height", 2],
+    ["depth", 1],
+  ])("%s of the root", (method, expected) => {
+    beforeEach(() => {
+      tree = new Tree(BIG_TREE_VALUES);
+    });
+    test(`is ${expected}`, () => {
+      expect(tree[method](80)).toBe(expected);
+    });
+    test(`returns null when the value is not in the tree`, () => {
+      expect(tree[method](90000)).toBe(null);
+    });
+  });
+  describe("balance", () => {
+    test("returns true when the height difference between each node is no more than 1", () => {
+      expect(tree.isBalanced()).toBe(true);
+    });
+  });
   describe("includes", () => {
     test("returns true when it finds the value", () => {
       expect(tree.includes(7)).toBe(true);

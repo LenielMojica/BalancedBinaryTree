@@ -169,9 +169,61 @@ export class Tree {
 
     traverse(this.root);
   }
+  height(value) {
+    validateDataInputTypeNumericValue(value);
+
+    let currentNode = this.root;
+
+    while (currentNode != null) {
+      if (currentNode.value === value) break;
+      currentNode =
+        value < currentNode.value
+          ? currentNode.leftNode
+          : currentNode.rightNode;
+    }
+    if (currentNode == null) return null;
+
+    function traverse(node) {
+      if (node == null) return -1;
+
+      return 1 + Math.max(traverse(node.leftNode), traverse(node.rightNode));
+    }
+
+    return traverse(currentNode);
+  }
+  depth(value) {
+    validateDataInputTypeNumericValue(value);
+    let currentNode = this.root;
+    let depth = 0;
+    while (currentNode != null) {
+      if (currentNode.value === value) return depth;
+      currentNode =
+        value < currentNode.value
+          ? currentNode.leftNode
+          : currentNode.rightNode;
+      depth++;
+    }
+    return null;
+  }
+  isBalanced() {
+    const traverse = (node) => {
+      if (node == null) return;
+      let current = node;
+
+      traverse(current.leftNode);
+
+      traverse(current.rightNode);
+      return (
+        this.height(current.leftNode.value) -
+        this.height(current.rightNode.value)
+      );
+    };
+    if (traverse(this.root) <= 1) return true;
+    return false;
+  }
 }
 let tree = new Tree([10, 20, 30, 40, 50, 60, 70, 80, 90, 100]);
-
+tree.height(80);
 const prettyPrint = (node, prefix = "", isLeft = true) => {
   if (node === null || node === undefined) {
     return;
