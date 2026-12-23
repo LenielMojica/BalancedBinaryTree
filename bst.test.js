@@ -74,6 +74,23 @@ describe("Tree", () => {
     test("returns true when the height difference between each node is no more than 1", () => {
       expect(tree.isBalanced()).toBe(true);
     });
+    test("returns true when one side is much taller", () => {
+      tree.insert(50);
+      tree.insert(60);
+      expect(tree.isBalanced()).toBe(false);
+    });
+    test("returns false when the root is fine but a lower node isn't", () => {
+      tree = new Tree([]);
+      [50, 30, 70, 20, 80, 10, 90].forEach((v) => tree.insert(v));
+      expect(tree.isBalanced()).toBe(false);
+    });
+    test("returns true for a tree built by the constructor", () => {
+      tree = new Tree(BIG_TREE_VALUES);
+      expect(tree.isBalanced()).toBe(true);
+    });
+    test("returns true for an empty tree", () => {
+      expect(new Tree([]).isBalanced()).toBe(true);
+    });
   });
   describe("includes", () => {
     test("returns true when it finds the value", () => {
@@ -108,6 +125,46 @@ describe("Tree", () => {
     test("on an empty tree, returns a single node with the new value", () => {
       const emptyTree = new Tree([]);
       expect(emptyTree.insert(3)).toEqual(leaf(3));
+    });
+    test("on an empty tree, the new node becomes the root", () => {
+      const emptyTree = new Tree([]);
+      emptyTree.insert(3);
+      expect(emptyTree.root).toEqual(leaf(3));
+    });
+
+    test("keeps existing nodes when going left several times", () => {
+      tree = new Tree([]);
+      [50, 30, 20, 10].forEach((v) => tree.insert(v));
+      expect(tree.includes(20)).toBe(true);
+      expect(tree.root).toEqual({
+        value: 50,
+        leftNode: {
+          value: 30,
+          leftNode: { value: 20, leftNode: leaf(10), rightNode: null },
+          rightNode: null,
+        },
+        rightNode: null,
+      });
+    });
+
+    test("keeps existing nodes when going right several times", () => {
+      tree = new Tree([]);
+      [10, 20, 30].forEach((v) => tree.insert(v));
+      expect(tree.root).toEqual({
+        value: 10,
+        leftNode: null,
+        rightNode: { value: 20, leftNode: null, rightNode: leaf(30) },
+      });
+    });
+
+    test("places values on the correct side when the path changes direction", () => {
+      tree = new Tree([]);
+      [50, 30, 70, 20, 40].forEach((v) => tree.insert(v));
+      expect(tree.root).toEqual({
+        value: 50,
+        leftNode: { value: 30, leftNode: leaf(20), rightNode: leaf(40) },
+        rightNode: leaf(70),
+      });
     });
   });
 

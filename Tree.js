@@ -40,14 +40,15 @@ export class Tree {
   }
   insert(value) {
     if (this.includes(value)) return;
-    if (this.root === null) return new Node(value);
+    if (this.root === null) {
+      return (this.root = new Node(value));
+    }
     const temp = new Node(value);
     let currentNode = this.root;
     while (currentNode !== null) {
       if (currentNode.value > value && currentNode.leftNode !== null) {
         currentNode = currentNode.leftNode;
-      }
-      if (currentNode.value < value && currentNode.rightNode !== null) {
+      } else if (currentNode.value < value && currentNode.rightNode !== null) {
         currentNode = currentNode.rightNode;
       } else {
         break;
@@ -170,6 +171,7 @@ export class Tree {
     traverse(this.root);
   }
   height(value) {
+    if (value == null) return 0;
     validateDataInputTypeNumericValue(value);
 
     let currentNode = this.root;
@@ -183,13 +185,7 @@ export class Tree {
     }
     if (currentNode == null) return null;
 
-    function traverse(node) {
-      if (node == null) return -1;
-
-      return 1 + Math.max(traverse(node.leftNode), traverse(node.rightNode));
-    }
-
-    return traverse(currentNode);
+    return this.#heightOf(currentNode);
   }
   depth(value) {
     validateDataInputTypeNumericValue(value);
@@ -205,25 +201,36 @@ export class Tree {
     }
     return null;
   }
+
+  #heightOf(node) {
+    if (node == null) return -1;
+
+    return (
+      1 +
+      Math.max(this.#heightOf(node.leftNode), this.#heightOf(node.rightNode))
+    );
+  }
+  #isBalancedFrom(node) {
+    if (node == null) return true;
+
+    const balanced =
+      Math.abs(
+        this.#heightOf(node.leftNode) - this.#heightOf(node.rightNode),
+      ) <= 1;
+
+    return (
+      balanced &&
+      this.#isBalancedFrom(node.leftNode) &&
+      this.#isBalancedFrom(node.rightNode)
+    );
+  }
   isBalanced() {
-    const traverse = (node) => {
-      if (node == null) return;
-      let current = node;
-
-      traverse(current.leftNode);
-
-      traverse(current.rightNode);
-      return (
-        this.height(current.leftNode.value) -
-        this.height(current.rightNode.value)
-      );
-    };
-    if (traverse(this.root) <= 1) return true;
-    return false;
+    return this.#isBalancedFrom(this.root);
   }
 }
-let tree = new Tree([10, 20, 30, 40, 50, 60, 70, 80, 90, 100]);
-tree.height(80);
+let tree = new Tree([]);
+[50, 30, 70, 20, 80, 10, 90].forEach((v) => tree.insert(v));
+
 const prettyPrint = (node, prefix = "", isLeft = true) => {
   if (node === null || node === undefined) {
     return;
