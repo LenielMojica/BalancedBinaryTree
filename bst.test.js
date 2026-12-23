@@ -91,6 +91,17 @@ describe("Tree", () => {
     test("returns true for an empty tree", () => {
       expect(new Tree([]).isBalanced()).toBe(true);
     });
+    test("rebalances a tree that is not balanced and returns the result", () => {
+      tree = new Tree([]);
+      [50, 30, 70, 20, 80, 10, 90].forEach((v) => tree.insert(v));
+      expect(tree.isBalanced()).toBe(false);
+      tree.rebalance();
+      expect(tree.isBalanced()).toBe(true);
+    });
+    test("returns the tree on a balanced tree", () => {
+      tree.rebalance();
+      expect(tree.isBalanced()).toBe(true);
+    });
   });
   describe("includes", () => {
     test("returns true when it finds the value", () => {

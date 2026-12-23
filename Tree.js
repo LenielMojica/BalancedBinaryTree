@@ -1,3 +1,4 @@
+import { assertCallback } from "./assertCallback.js";
 import { Node } from "./Node.js";
 import { cleanArray } from "./sort.js";
 import {
@@ -6,16 +7,10 @@ import {
 } from "./validateDataInput.js";
 export class Tree {
   constructor(root) {
-    this.root = this.#buildTree(root);
+    validateDataInputTypeNumericArray(root);
+    this.root = this.#buildTree(cleanArray(root));
   }
-  #buildTree(array, start = 0, end = null) {
-    if (end === null) {
-      validateDataInputTypeNumericArray(array);
-      if (array.length === 0) return null;
-    }
-
-    const sorted = end === null ? cleanArray(array) : array;
-    if (end === null) end = sorted.length - 1;
+  #buildTree(sorted, start = 0, end = sorted.length - 1) {
     if (start > end) return null;
 
     const middle = Math.floor((start + end) / 2);
@@ -24,42 +19,30 @@ export class Tree {
     node.rightNode = this.#buildTree(sorted, middle + 1, end);
     return node;
   }
+  #find(value) {
+    let node = this.root;
+    let parent = null;
+    let depth = 0;
+    while (node !== null && node.value !== value) {
+      parent = node;
+      node = value < node.value ? node.leftNode : node.rightNode;
+      depth++;
+    }
+    return { node, parent, depth };
+  }
   includes(value) {
     validateDataInputTypeNumericValue(value);
-    let currentNode = this.root;
-
-    while (currentNode != null) {
-      if (currentNode.value === value) return true;
-      currentNode =
-        value < currentNode.value
-          ? currentNode.leftNode
-          : currentNode.rightNode;
-    }
-
-    return false;
+    return this.#find(value).node !== null;
   }
   insert(value) {
-    if (this.includes(value)) return;
-    if (this.root === null) {
-      return (this.root = new Node(value));
-    }
-    const temp = new Node(value);
-    let currentNode = this.root;
-    while (currentNode !== null) {
-      if (currentNode.value > value && currentNode.leftNode !== null) {
-        currentNode = currentNode.leftNode;
-      } else if (currentNode.value < value && currentNode.rightNode !== null) {
-        currentNode = currentNode.rightNode;
-      } else {
-        break;
-      }
-    }
-    if (currentNode.value > value) {
-      currentNode.leftNode = temp;
-    } else {
-      currentNode.rightNode = temp;
-    }
+    validateDataInputTypeNumericValue(value);
+    const { node, parent } = this.#find(value);
+    if (node !== null) return;
 
+    const newNode = new Node(value);
+    if (parent === null) this.root = newNode;
+    else if (value < parent.value) parent.leftNode = newNode;
+    else parent.rightNode = newNode;
     return this.root;
   }
   getSuccessor(root) {
@@ -105,9 +88,7 @@ export class Tree {
     return this.root;
   }
   levelOrderForEach(callback) {
-    if (typeof callback !== "function") {
-      throw new Error("Expected a callback");
-    }
+    assertCallback(callback);
     if (this.root == null) return;
     let queue = [this.root];
     let head = 0;
@@ -124,9 +105,7 @@ export class Tree {
     }
   }
   preOrderForEach(callback) {
-    if (typeof callback !== "function") {
-      throw new Error("Expected a callback");
-    }
+    assertCallback(callback);
     function traverse(node) {
       if (node == null) return;
       let current = node;
@@ -140,9 +119,7 @@ export class Tree {
     traverse(this.root);
   }
   inOrderForEach(callback) {
-    if (typeof callback !== "function") {
-      throw new Error("Expected a callback");
-    }
+    assertCallback(callback);
     function traverse(node) {
       if (node == null) return;
       let current = node;
@@ -155,9 +132,7 @@ export class Tree {
     traverse(this.root);
   }
   postOrderForEach(callback) {
-    if (typeof callback !== "function") {
-      throw new Error("Expected a callback");
-    }
+    assertCallback(callback);
     function traverse(node) {
       if (node == null) return;
       let current = node;
@@ -173,33 +148,14 @@ export class Tree {
   height(value) {
     if (value == null) return 0;
     validateDataInputTypeNumericValue(value);
-
-    let currentNode = this.root;
-
-    while (currentNode != null) {
-      if (currentNode.value === value) break;
-      currentNode =
-        value < currentNode.value
-          ? currentNode.leftNode
-          : currentNode.rightNode;
-    }
-    if (currentNode == null) return null;
-
-    return this.#heightOf(currentNode);
+    const { node } = this.#find(value);
+    return node === null ? null : this.#heightOf(node);
   }
   depth(value) {
     validateDataInputTypeNumericValue(value);
-    let currentNode = this.root;
-    let depth = 0;
-    while (currentNode != null) {
-      if (currentNode.value === value) return depth;
-      currentNode =
-        value < currentNode.value
-          ? currentNode.leftNode
-          : currentNode.rightNode;
-      depth++;
-    }
-    return null;
+    const { node, depth } = this.#find(value);
+
+    return node == null ? null : depth;
   }
 
   #heightOf(node) {
@@ -227,17 +183,10 @@ export class Tree {
   isBalanced() {
     return this.#isBalancedFrom(this.root);
   }
-}
-let tree = new Tree([]);
-[50, 30, 70, 20, 80, 10, 90].forEach((v) => tree.insert(v));
-
-const prettyPrint = (node, prefix = "", isLeft = true) => {
-  if (node === null || node === undefined) {
-    return;
+  rebalance() {
+    let sorted = [];
+    this.inOrderForEach((value) => sorted.push(value));
+    this.root = this.#buildTree(sorted);
+    return this.root;
   }
-
-  prettyPrint(node.rightNode, `${prefix}${isLeft ? "│   " : "    "}`, false);
-  console.log(`${prefix}${isLeft ? "└── " : "┌── "}${node.value}`);
-  prettyPrint(node.leftNode, `${prefix}${isLeft ? "    " : "│   "}`, true);
-};
-prettyPrint(tree.root);
+}
